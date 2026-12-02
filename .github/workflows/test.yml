@@ -13,3 +13,9 @@ jobs:
           python-version: '3.12'
       - run: pip install -e '.[${{ matrix.extras }}]'
       - run: pytest -q
+
+  eligibility-container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tests/container/smoke.sh

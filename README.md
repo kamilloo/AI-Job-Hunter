@@ -90,6 +90,16 @@ Each assessment has a `key`, `eligibility` (`eligible`, `review`, or `rejected`)
 | `500` | Evaluation failed. The error includes a zero-based `job_index` and the batch returns no partial results. |
 
 The running server publishes the [OpenAPI contract](http://127.0.0.1:8000/openapi.json) and [interactive API docs](http://127.0.0.1:8000/docs).
+#### Run in Docker
+
+Set `CANDIDATE_PROFILE_FILE` to an absolute path to your existing candidate YAML. The container runs as UID and GID 10001, so the file must be readable by that identity. Compose mounts the file read-only at `/config/profile.yaml`. Set `JOB_HUNTER_MAX_BATCH_SIZE` to override the default of 100.
+
+```bash
+export CANDIDATE_PROFILE_FILE=/absolute/path/to/profile.yaml
+docker compose -f compose.example.yaml up --build --wait
+```
+
+Services on the same Compose network can reach `http://eligibility-api:8000`. The example publishes no host port. Use `docker compose -f compose.example.yaml ps` to see the status reported by the `GET /v1/health` check.
 
 ### Optional AI CLI
 

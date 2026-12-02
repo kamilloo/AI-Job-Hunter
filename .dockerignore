@@ -1,0 +1,4 @@
+# Allow only the packaging metadata and application source.
+**
+!pyproject.toml
+!src/job_hunter/**/*.py
