@@ -90,6 +90,7 @@ Each assessment has a `key`, `eligibility` (`eligible`, `review`, or `rejected`)
 | `500` | Evaluation failed. The error includes a zero-based `job_index` and the batch returns no partial results. |
 
 The running server publishes the [OpenAPI contract](http://127.0.0.1:8000/openapi.json) and [interactive API docs](http://127.0.0.1:8000/docs).
+
 #### Run in Docker
 
 Set `CANDIDATE_PROFILE_FILE` to an absolute path to your existing candidate YAML. The container runs as UID and GID 10001, so the file must be readable by that identity. Compose mounts the file read-only at `/config/profile.yaml`. Set `JOB_HUNTER_MAX_BATCH_SIZE` to override the default of 100.
@@ -100,6 +101,21 @@ docker compose -f compose.example.yaml up --build --wait
 ```
 
 Services on the same Compose network can reach `http://eligibility-api:8000`. The example publishes no host port. Use `docker compose -f compose.example.yaml ps` to see the status reported by the `GET /v1/health` check.
+
+#### Update the Docker dependency lock
+
+The Docker build installs hash-verified wheels from `requirements-api.lock`, then installs the local project with `[api]` offline. Regenerate the lock from the repository root in a disposable Linux Python 3.12 virtual environment when the API dependencies change or you want newer compatible versions.
+
+```bash
+python -m pip install 'pip-tools==7.5.2'
+CUSTOM_COMPILE_COMMAND='See README.md under Update the Docker dependency lock' \
+  pip-compile --extra api --all-build-deps --allow-unsafe --strip-extras \
+  --generate-hashes --upgrade --index-url https://pypi.org/simple \
+  --pip-args='--only-binary=:all:' --output-file=requirements-api.lock pyproject.toml
+bash tests/container/smoke.sh
+```
+
+Commit the regenerated lock with any related `pyproject.toml` changes. To refresh the pinned Python base separately, update the digest in the first `FROM` line and rerun the smoke test.
 
 ### Optional AI CLI
 

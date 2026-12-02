@@ -1,10 +1,15 @@
-FROM python:3.12-slim AS build
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS base
+
+FROM base AS build
 WORKDIR /build
+COPY requirements-api.lock ./
+RUN python -m venv /opt/venv && \
+    /opt/venv/bin/pip install --no-cache-dir --require-hashes -r requirements-api.lock
 COPY pyproject.toml ./
 COPY src/job_hunter/ ./src/job_hunter/
-RUN python -m venv /opt/venv && /opt/venv/bin/pip install --no-cache-dir '.[api]'
+RUN --network=none /opt/venv/bin/pip install --no-build-isolation --no-index '.[api]'
 
-FROM python:3.12-slim
+FROM base
 ENV PATH="/opt/venv/bin:${PATH}" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

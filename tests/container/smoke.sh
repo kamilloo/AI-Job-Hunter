@@ -4,10 +4,11 @@ set -euo pipefail
 fixtures=$(mktemp -d)
 export CANDIDATE_PROFILE_FILE="$fixtures/profile.yaml"
 export JOB_HUNTER_MAX_BATCH_SIZE=100
-compose=(docker compose -f compose.example.yaml -p "eligibility-smoke-$$")
+project="eligibility-smoke-$$"
+compose=(docker compose -f compose.example.yaml -p "$project")
 
 cleanup() {
-    docker rm -f "eligibility-smoke-$$-missing" "eligibility-smoke-$$-invalid" >/dev/null 2>&1 || true
+    docker rm -f "$project-missing" "$project-invalid" >/dev/null 2>&1 || true
     "${compose[@]}" down
     rm -rf "$fixtures"
 }
@@ -26,7 +27,18 @@ fi
 container=$("${compose[@]}" ps -q eligibility-api)
 image=$(docker inspect --format '{{.Image}}' "$container")
 test "$(docker inspect --format '{{(index .Mounts 0).RW}}' "$container")" = false
-test -z "$(docker port "$container")"
+published_ports=$(docker port "$container")
+test -z "$published_ports"
+
+docker run --rm -i --network "${project}_default" "$image" python - <<'PY'
+import json
+from urllib.request import urlopen
+
+with urlopen("http://eligibility-api:8000/v1/health", timeout=5) as response:
+    assert response.status == 200
+    assert json.load(response) == {"status": "ok"}
+print("Health endpoint returned HTTP 200 from a separate container on the Compose network")
+PY
 
 "${compose[@]}" exec -T eligibility-api python - <<'PY'
 import json
@@ -73,7 +85,7 @@ PY
 assert_startup_fails() {
     local profile_case=$1 output status=0
     shift
-    output=$(timeout 30s docker run --rm --name "eligibility-smoke-$$-$profile_case" "$@" "$image" 2>&1) || status=$?
+    output=$(timeout 30s docker run --rm --name "$project-$profile_case" "$@" "$image" 2>&1) || status=$?
     printf '%s\n' "$output"
     test "$status" -eq 3
     [[ "$output" == *"JOB_HUNTER_PROFILE_PATH must point to a readable YAML profile."* ]]
