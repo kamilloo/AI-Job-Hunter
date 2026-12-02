@@ -62,3 +62,8 @@ class EligibilityFactors(BaseModel):
     ats: Eligibility = Eligibility.review
 
 
+class DeterministicEligibilityFactors(BaseModel):
+    location: Eligibility
+    remote: Eligibility
+
+
