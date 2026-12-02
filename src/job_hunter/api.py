@@ -85,7 +85,7 @@ class HealthResponse(BaseModel):
 
 
 class ErrorDetail(BaseModel):
-    code: Literal["invalid_configuration", "batch_limit_exceeded", "evaluation_failed"]
+    code: Literal["batch_limit_exceeded", "evaluation_failed"]
     message: str
     job_index: int | None = None
 
@@ -100,51 +100,40 @@ def api_error(status_code: int, detail: ErrorDetail) -> HTTPException:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.config_error = None
     try:
         max_batch_size = int(os.getenv("JOB_HUNTER_MAX_BATCH_SIZE", "100"))
         if max_batch_size < 1:
             raise ValueError
     except ValueError:
-        app.state.config_error = "JOB_HUNTER_MAX_BATCH_SIZE must be a positive integer."
+        raise RuntimeError("JOB_HUNTER_MAX_BATCH_SIZE must be a positive integer.") from None
 
-    if app.state.config_error is None:
-        profile_path = Path(os.getenv("JOB_HUNTER_PROFILE_PATH", "config/profile.yaml"))
-        try:
-            profile = EvaluationProfile.model_validate(
-                yaml.safe_load(profile_path.read_text(encoding="utf-8"))
-            )
-        except ValidationError as exc:
-            fields = ", ".join(
-                ".".join(map(str, error["loc"])) or "profile"
-                for error in exc.errors(include_input=False)
-            )
-            app.state.config_error = f"Invalid candidate profile fields: {fields}."
-        except (OSError, ValueError, yaml.YAMLError):
-            app.state.config_error = "JOB_HUNTER_PROFILE_PATH must point to a readable YAML profile."
-        else:
-            app.state.profile = profile.model_dump()
-            app.state.max_batch_size = max_batch_size
-
-    if app.state.config_error:
-        logger.error("%s", app.state.config_error)
-    yield
-
-
-def require_configuration(request: Request) -> None:
-    if request.app.state.config_error:
-        raise api_error(
-            503, ErrorDetail(code="invalid_configuration", message=request.app.state.config_error)
+    profile_path = Path(os.getenv("JOB_HUNTER_PROFILE_PATH", "config/profile.yaml"))
+    try:
+        profile = EvaluationProfile.model_validate(
+            yaml.safe_load(profile_path.read_text(encoding="utf-8"))
         )
+    except ValidationError as exc:
+        fields = ", ".join(
+            ".".join(map(str, error["loc"])) or "profile"
+            for error in exc.errors(include_input=False)
+        )
+        raise RuntimeError(f"Invalid candidate profile fields: {fields}.") from None
+    except (OSError, ValueError, yaml.YAMLError):
+        raise RuntimeError(
+            "JOB_HUNTER_PROFILE_PATH must point to a readable YAML profile."
+        ) from None
+
+    app.state.profile = profile.model_dump()
+    app.state.max_batch_size = max_batch_size
+    yield
 
 
 app = FastAPI(title="AI Job Hunter Eligibility API", version="1.0.0", lifespan=lifespan)
 
 
-@app.get("/v1/health", responses={503: {"model": ErrorResponse}})
-def health(request: Request) -> HealthResponse:
+@app.get("/v1/health")
+def health() -> HealthResponse:
     """Check whether the candidate profile and batch limit loaded successfully."""
-    require_configuration(request)
     return HealthResponse()
 
 
@@ -153,12 +142,10 @@ def health(request: Request) -> HealthResponse:
     responses={
         413: {"model": ErrorResponse},
         500: {"model": ErrorResponse},
-        503: {"model": ErrorResponse},
     },
 )
 def evaluate_batch(batch: BatchRequest, request: Request) -> BatchResponse:
     """Return one deterministic assessment per job, in input order."""
-    require_configuration(request)
     max_batch_size = request.app.state.max_batch_size
     if len(batch.jobs) > max_batch_size:
         raise api_error(

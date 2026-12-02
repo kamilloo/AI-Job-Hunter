@@ -47,7 +47,7 @@ def test_health_and_openapi(profile_path):
         contract = client.get("/openapi.json").json()
 
     responses = contract["paths"]["/v1/evaluate/batch"]["post"]["responses"]
-    assert set(responses) == {"200", "413", "422", "500", "503"}
+    assert set(responses) == {"200", "413", "422", "500"}
     schemas = contract["components"]["schemas"]
     assert set(schemas["Eligibility"]["enum"]) == {"eligible", "review", "rejected"}
     assert len(schemas["BatchRequest"]["properties"]["jobs"]["items"]["anyOf"]) == 2
@@ -131,27 +131,29 @@ def test_batch_limit(profile_path, monkeypatch):
     assert response.json()["detail"]["code"] == "batch_limit_exceeded"
 
 
-@pytest.mark.parametrize("profile", [None, "core_skills: [", "- php", "culture_flags: false"])
-def test_invalid_profile(profile_path, profile):
+@pytest.mark.parametrize(
+    ("profile", "error"),
+    [
+        (None, "JOB_HUNTER_PROFILE_PATH"),
+        ("core_skills: [", "JOB_HUNTER_PROFILE_PATH"),
+        ("- php", "Invalid candidate profile fields: profile"),
+        ("culture_flags: false", "Invalid candidate profile fields: culture_flags"),
+    ],
+)
+def test_invalid_profile_fails_startup(profile_path, profile, error):
     if profile is None:
         profile_path.unlink()
     else:
         profile_path.write_text(profile, encoding="utf-8")
-    with TestClient(api.app) as client:
-        health = client.get("/v1/health")
-        batch = client.post("/v1/evaluate/batch", json={"jobs": [JOB]})
-    assert health.status_code == batch.status_code == 503
-    assert health.json() == batch.json()
-    assert health.json()["detail"]["code"] == "invalid_configuration"
+    with pytest.raises(RuntimeError, match=error), TestClient(api.app):
+        pytest.fail("Application startup succeeded with an invalid profile")
 
 
-@pytest.mark.parametrize("limit", ["0", "-1", "invalid"])
-def test_invalid_batch_limit(profile_path, monkeypatch, limit):
+@pytest.mark.parametrize("limit", ["0", "-1", "", "invalid"])
+def test_invalid_batch_limit_fails_startup(profile_path, monkeypatch, limit):
     monkeypatch.setenv("JOB_HUNTER_MAX_BATCH_SIZE", limit)
-    with TestClient(api.app) as client:
-        response = client.get("/v1/health")
-    assert response.status_code == 503
-    assert "JOB_HUNTER_MAX_BATCH_SIZE" in response.json()["detail"]["message"]
+    with pytest.raises(RuntimeError, match="JOB_HUNTER_MAX_BATCH_SIZE"), TestClient(api.app):
+        pytest.fail("Application startup succeeded with an invalid batch limit")
 
 
 def test_evaluation_failure_is_explicit(profile_path, monkeypatch):
