@@ -1,6 +1,6 @@
 import re
 
-from job_hunter.models import Job, Match, Eligibility, EligibilityFactors
+from job_hunter.models import DeterministicEligibilityFactors, Job, Match, Eligibility, EligibilityFactors
 from job_hunter.classify_remote import classify_remote
 from job_hunter.classify_location import classify_location
 ROLE = re.compile(
@@ -26,6 +26,13 @@ MANAGEMENT_REQUIRED = re.compile(
     re.I,
 )
 def evaluate(job: Job, profile: dict) -> Match:
+    match, _ = evaluate_with_factors(job, profile)
+    return match
+
+
+def evaluate_with_factors(
+    job: Job, profile: dict
+) -> tuple[Match, DeterministicEligibilityFactors]:
     text = f"{job.title} {job.description}".lower()
     loc = job.location.lower()
     reasons, concerns, evidence = [], [], []
@@ -112,8 +119,11 @@ def evaluate(job: Job, profile: dict) -> Match:
     else:
         eligibility = Eligibility.eligible
 
-    return Match(key=job.key, eligibility=eligibility, score=score, ai_transition_score=ai_score,
-                 reasons=reasons, concerns=concerns, evidence=evidence)
+    match = Match(key=job.key, eligibility=eligibility, score=score, ai_transition_score=ai_score,
+                  reasons=reasons, concerns=concerns, evidence=evidence)
+    return match, DeterministicEligibilityFactors(
+        location=location_eligibility, remote=remote_eligibility
+    )
 
 def aggregate_eligibility(factors: EligibilityFactors) -> Eligibility:
     values = [

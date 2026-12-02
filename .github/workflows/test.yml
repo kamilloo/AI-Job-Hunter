@@ -5,7 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        extras: [dev, 'dev,ai']
+        extras: [dev, 'dev,ai', 'dev,api']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

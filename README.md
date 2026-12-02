@@ -38,6 +38,54 @@ job-hunter --output reports/daily.md
 
 Open `reports/daily.md` to inspect ranked results and evidence. If no company boards are configured, the command can produce a valid report with zero jobs.
 
+### Deterministic REST API
+
+Install the optional API extra and start the service with Python 3.11 or newer. The service runs the deterministic evaluator locally and requires no AI credentials, ATS discovery, or database.
+
+```bash
+python -m pip install -e '.[api]'
+JOB_HUNTER_PROFILE_PATH=config/profile.yaml JOB_HUNTER_MAX_BATCH_SIZE=100 \
+  uvicorn job_hunter.api:app --host 127.0.0.1 --port 8000
+```
+
+| Environment variable | Default | Description |
+| --- | --- | --- |
+| `JOB_HUNTER_PROFILE_PATH` | `config/profile.yaml` | Path to a candidate YAML profile. Relative paths resolve from the server's working directory. |
+| `JOB_HUNTER_MAX_BATCH_SIZE` | `100` | Positive integer limiting jobs per request. |
+
+Settings and the profile load at startup. Restart the server to apply changes.
+
+```bash
+curl -sS http://127.0.0.1:8000/v1/health
+curl -sS http://127.0.0.1:8000/v1/evaluate/batch \
+  -H 'Content-Type: application/json' \
+  --data '{
+    "jobs": [
+      {
+        "title": "Senior Backend Engineer",
+        "company": "Example",
+        "location": "Remote - Poland",
+        "description": "Work with PHP and PostgreSQL.",
+        "url": "https://example.com/jobs/123",
+        "isRemote": true
+      }
+    ]
+  }'
+```
+
+The batch accepts JobSync's normalized `JobDetails` shape, as shown above, and AI Job Hunter's normalized `Job` shape with `provider`, `board`, and `external_id`. JobSync entries are keyed as `jobsync:default:<url>`. Pass caller-verified listing status as `verifiedLive` for JobSync entries or `verified_live` for normalized `Job` entries. Omission defaults to false. JobSync's `isRemote` supplies the remote flag, and omission leaves remote metadata unknown.
+
+The response contains an `assessments` array with one result per input in the same order, including repeated jobs. Each assessment has a `key`, `eligibility` (`eligible`, `review`, or `rejected`), `score`, `reasons`, `concerns`, and `eligibility_factors` for location and remote. Overall eligibility also considers the remaining deterministic rules. The example returns `review` because listing verification is absent.
+
+| HTTP status | Meaning |
+| --- | --- |
+| `422` | Invalid request, including an empty batch |
+| `413` | Batch exceeds the configured job limit |
+| `503` | Invalid profile or batch limit configuration, also reported by health |
+| `500` | Evaluation failed. The error includes a zero-based `job_index` and the batch returns no partial results. |
+
+The running server publishes the [OpenAPI contract](http://127.0.0.1:8000/openapi.json) and [interactive API docs](http://127.0.0.1:8000/docs).
+
 ### Optional AI CLI
 
 `job-hunter --ai` adds structured technical-requirements analysis after deterministic screening. Two execution backends are available, both using Gemini as the model provider:
