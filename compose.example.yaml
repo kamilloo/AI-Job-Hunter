@@ -1,0 +1,13 @@
+services:
+  eligibility-api:
+    build: .
+    environment:
+      JOB_HUNTER_PROFILE_PATH: /config/profile.yaml
+      JOB_HUNTER_MAX_BATCH_SIZE: "${JOB_HUNTER_MAX_BATCH_SIZE:-100}"
+    volumes:
+      - type: bind
+        source: ${CANDIDATE_PROFILE_FILE:?Set CANDIDATE_PROFILE_FILE to the candidate profile YAML path}
+        target: /config/profile.yaml
+        read_only: true
+        bind:
+          create_host_path: false
