@@ -7,6 +7,15 @@ class Eligibility(str, Enum):
     review = "review"
     rejected = "rejected"
 
+class RejectionReasonCode(str, Enum):
+    role_outside_target = "role_outside_target"
+    excluded_company = "excluded_company"
+    excluded_specialty_or_frontend_role = "excluded_specialty_or_frontend_role"
+    explicit_location_restriction_or_hybrid_posting = "explicit_location_restriction_or_hybrid_posting"
+    location_excludes_poland = "location_excludes_poland"
+    mandatory_office_or_nonremote = "mandatory_office_or_nonremote"
+
+
 class JobAnalysis(BaseModel):
     reasons: list[str]
     concerns: list[str]

@@ -6,11 +6,21 @@ from typing import Literal
 
 import yaml
 from fastapi import FastAPI, HTTPException, Request
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl, StrictBool, ValidationError
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    HttpUrl,
+    SerializerFunctionWrapHandler,
+    StrictBool,
+    ValidationError,
+    model_serializer,
+)
+from pydantic.json_schema import SkipJsonSchema
 
-from job_hunter.evaluate import evaluate_with_factors
+from job_hunter.evaluate import evaluate_with_attribution
 from job_hunter.model.CandidateExperience import CandidateProfile
-from job_hunter.models import DeterministicEligibilityFactors, Job, Match
+from job_hunter.models import DeterministicEligibilityFactors, Job, Match, RejectionReasonCode
 
 
 logger = logging.getLogger(__name__)
@@ -74,6 +84,18 @@ class Assessment(Match):
     eligibility_factors: DeterministicEligibilityFactors = Field(
         description="Location and remote classifier results. Other rules can affect overall eligibility."
     )
+
+    primary_rejection_reason_code: RejectionReasonCode | SkipJsonSchema[None] = Field(
+        default_factory=lambda: None,
+        description="First triggered hard-rejection rule. Present only for rejected assessments.",
+    )
+
+    @model_serializer(mode="wrap")
+    def serialize_assessment(self, handler: SerializerFunctionWrapHandler):
+        data = handler(self)
+        if self.primary_rejection_reason_code is None:
+            data.pop("primary_rejection_reason_code", None)
+        return data
 
 
 class BatchResponse(BaseModel):
@@ -160,8 +182,14 @@ def evaluate_batch(batch: BatchRequest, request: Request) -> BatchResponse:
     for index, item in enumerate(batch.jobs):
         try:
             job = item.to_job() if isinstance(item, JobSyncJob) else item
-            match, factors = evaluate_with_factors(job, request.app.state.profile)
-            assessments.append(Assessment(**match.model_dump(), eligibility_factors=factors))
+            match, factors, primary_code = evaluate_with_attribution(job, request.app.state.profile)
+            assessments.append(
+                Assessment(
+                    **match.model_dump(),
+                    eligibility_factors=factors,
+                    primary_rejection_reason_code=primary_code,
+                )
+            )
         except Exception as exc:
             logger.exception("Evaluation failed at batch index %d", index)
             raise api_error(
