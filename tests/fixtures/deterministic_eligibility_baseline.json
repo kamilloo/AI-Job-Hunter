@@ -1,0 +1,484 @@
+{
+  "role": {
+    "match": {
+      "key": "greenhouse:example:123",
+      "eligibility": "rejected",
+      "score": 42,
+      "ai_transition_score": 85,
+      "reasons": [
+        "Relevant stack: php, postgresql"
+      ],
+      "concerns": [
+        "Title outside target engineering roles"
+      ],
+      "evidence": [
+        "php",
+        "postgresql"
+      ],
+      "ai_analyzed": false,
+      "ai_backend": null
+    },
+    "factors": {
+      "location": "eligible",
+      "remote": "eligible"
+    }
+  },
+  "company": {
+    "match": {
+      "key": "greenhouse:example:123",
+      "eligibility": "rejected",
+      "score": 57,
+      "ai_transition_score": 85,
+      "reasons": [
+        "Relevant stack: php, postgresql",
+        "Seniority aligns with experience"
+      ],
+      "concerns": [
+        "Previously skipped company; requires material change"
+      ],
+      "evidence": [
+        "php",
+        "postgresql"
+      ],
+      "ai_analyzed": false,
+      "ai_backend": null
+    },
+    "factors": {
+      "location": "eligible",
+      "remote": "eligible"
+    }
+  },
+  "specialty": {
+    "match": {
+      "key": "greenhouse:example:123",
+      "eligibility": "rejected",
+      "score": 42,
+      "ai_transition_score": 85,
+      "reasons": [
+        "Relevant stack: php, postgresql"
+      ],
+      "concerns": [
+        "Excluded specialty or frontend-first role"
+      ],
+      "evidence": [
+        "php",
+        "postgresql"
+      ],
+      "ai_analyzed": false,
+      "ai_backend": null
+    },
+    "factors": {
+      "location": "eligible",
+      "remote": "eligible"
+    }
+  },
+  "explicit_location": {
+    "match": {
+      "key": "greenhouse:example:123",
+      "eligibility": "rejected",
+      "score": 57,
+      "ai_transition_score": 85,
+      "reasons": [
+        "Relevant stack: php, postgresql",
+        "Seniority aligns with experience"
+      ],
+      "concerns": [
+        "Explicit location restriction or hybrid posting"
+      ],
+      "evidence": [
+        "php",
+        "postgresql"
+      ],
+      "ai_analyzed": false,
+      "ai_backend": null
+    },
+    "factors": {
+      "location": "eligible",
+      "remote": "eligible"
+    }
+  },
+  "hybrid": {
+    "match": {
+      "key": "greenhouse:example:123",
+      "eligibility": "rejected",
+      "score": 57,
+      "ai_transition_score": 85,
+      "reasons": [
+        "Relevant stack: php, postgresql",
+        "Seniority aligns with experience"
+      ],
+      "concerns": [
+        "Explicit location restriction or hybrid posting"
+      ],
+      "evidence": [
+        "php",
+        "postgresql"
+      ],
+      "ai_analyzed": false,
+      "ai_backend": null
+    },
+    "factors": {
+      "location": "eligible",
+      "remote": "eligible"
+    }
+  },
+  "location": {
+    "match": {
+      "key": "greenhouse:example:123",
+      "eligibility": "rejected",
+      "score": 57,
+      "ai_transition_score": 85,
+      "reasons": [
+        "Relevant stack: php, postgresql",
+        "Seniority aligns with experience"
+      ],
+      "concerns": [
+        "Location restriction excludes candidates based in Poland"
+      ],
+      "evidence": [
+        "php",
+        "postgresql"
+      ],
+      "ai_analyzed": false,
+      "ai_backend": null
+    },
+    "factors": {
+      "location": "rejected",
+      "remote": "eligible"
+    }
+  },
+  "office": {
+    "match": {
+      "key": "greenhouse:example:123",
+      "eligibility": "rejected",
+      "score": 57,
+      "ai_transition_score": 85,
+      "reasons": [
+        "Relevant stack: php, postgresql",
+        "Seniority aligns with experience"
+      ],
+      "concerns": [
+        "Mandatory office attendance or nonremote requirement"
+      ],
+      "evidence": [
+        "php",
+        "postgresql"
+      ],
+      "ai_analyzed": false,
+      "ai_backend": null
+    },
+    "factors": {
+      "location": "eligible",
+      "remote": "rejected"
+    }
+  },
+  "nonremote": {
+    "match": {
+      "key": "greenhouse:example:123",
+      "eligibility": "rejected",
+      "score": 47,
+      "ai_transition_score": 85,
+      "reasons": [
+        "Relevant stack: php, postgresql",
+        "Seniority aligns with experience"
+      ],
+      "concerns": [
+        "Mandatory office attendance or nonremote requirement",
+        "Full remote requirement not established"
+      ],
+      "evidence": [
+        "php",
+        "postgresql"
+      ],
+      "ai_analyzed": false,
+      "ai_backend": null
+    },
+    "factors": {
+      "location": "eligible",
+      "remote": "rejected"
+    }
+  },
+  "role_before_company": {
+    "match": {
+      "key": "greenhouse:example:123",
+      "eligibility": "rejected",
+      "score": 42,
+      "ai_transition_score": 85,
+      "reasons": [
+        "Relevant stack: php, postgresql"
+      ],
+      "concerns": [
+        "Title outside target engineering roles",
+        "Previously skipped company; requires material change"
+      ],
+      "evidence": [
+        "php",
+        "postgresql"
+      ],
+      "ai_analyzed": false,
+      "ai_backend": null
+    },
+    "factors": {
+      "location": "eligible",
+      "remote": "eligible"
+    }
+  },
+  "company_before_specialty": {
+    "match": {
+      "key": "greenhouse:example:123",
+      "eligibility": "rejected",
+      "score": 42,
+      "ai_transition_score": 85,
+      "reasons": [
+        "Relevant stack: php, postgresql"
+      ],
+      "concerns": [
+        "Previously skipped company; requires material change",
+        "Excluded specialty or frontend-first role"
+      ],
+      "evidence": [
+        "php",
+        "postgresql"
+      ],
+      "ai_analyzed": false,
+      "ai_backend": null
+    },
+    "factors": {
+      "location": "eligible",
+      "remote": "eligible"
+    }
+  },
+  "specialty_before_explicit_location": {
+    "match": {
+      "key": "greenhouse:example:123",
+      "eligibility": "rejected",
+      "score": 42,
+      "ai_transition_score": 85,
+      "reasons": [
+        "Relevant stack: php, postgresql"
+      ],
+      "concerns": [
+        "Excluded specialty or frontend-first role",
+        "Explicit location restriction or hybrid posting"
+      ],
+      "evidence": [
+        "php",
+        "postgresql"
+      ],
+      "ai_analyzed": false,
+      "ai_backend": null
+    },
+    "factors": {
+      "location": "eligible",
+      "remote": "eligible"
+    }
+  },
+  "explicit_location_before_location": {
+    "match": {
+      "key": "greenhouse:example:123",
+      "eligibility": "rejected",
+      "score": 57,
+      "ai_transition_score": 85,
+      "reasons": [
+        "Relevant stack: php, postgresql",
+        "Seniority aligns with experience"
+      ],
+      "concerns": [
+        "Explicit location restriction or hybrid posting",
+        "Location restriction excludes candidates based in Poland"
+      ],
+      "evidence": [
+        "php",
+        "postgresql"
+      ],
+      "ai_analyzed": false,
+      "ai_backend": null
+    },
+    "factors": {
+      "location": "rejected",
+      "remote": "eligible"
+    }
+  },
+  "location_before_nonremote": {
+    "match": {
+      "key": "greenhouse:example:123",
+      "eligibility": "rejected",
+      "score": 47,
+      "ai_transition_score": 85,
+      "reasons": [
+        "Relevant stack: php, postgresql",
+        "Seniority aligns with experience"
+      ],
+      "concerns": [
+        "Location restriction excludes candidates based in Poland",
+        "Mandatory office attendance or nonremote requirement",
+        "Full remote requirement not established"
+      ],
+      "evidence": [
+        "php",
+        "postgresql"
+      ],
+      "ai_analyzed": false,
+      "ai_backend": null
+    },
+    "factors": {
+      "location": "rejected",
+      "remote": "rejected"
+    }
+  },
+  "all_rules": {
+    "match": {
+      "key": "greenhouse:example:123",
+      "eligibility": "rejected",
+      "score": 57,
+      "ai_transition_score": 85,
+      "reasons": [
+        "Relevant stack: php, postgresql",
+        "Seniority aligns with experience"
+      ],
+      "concerns": [
+        "Title outside target engineering roles",
+        "Previously skipped company; requires material change",
+        "Excluded specialty or frontend-first role",
+        "Explicit location restriction or hybrid posting",
+        "Location restriction excludes candidates based in Poland",
+        "Mandatory office attendance or nonremote requirement"
+      ],
+      "evidence": [
+        "php",
+        "postgresql"
+      ],
+      "ai_analyzed": false,
+      "ai_backend": null
+    },
+    "factors": {
+      "location": "rejected",
+      "remote": "rejected"
+    }
+  },
+  "eligible": {
+    "match": {
+      "key": "greenhouse:example:123",
+      "eligibility": "eligible",
+      "score": 57,
+      "ai_transition_score": 85,
+      "reasons": [
+        "Relevant stack: php, postgresql",
+        "Seniority aligns with experience"
+      ],
+      "concerns": [],
+      "evidence": [
+        "php",
+        "postgresql"
+      ],
+      "ai_analyzed": false,
+      "ai_backend": null
+    },
+    "factors": {
+      "location": "eligible",
+      "remote": "eligible"
+    }
+  },
+  "unverified": {
+    "match": {
+      "key": "greenhouse:example:123",
+      "eligibility": "review",
+      "score": 57,
+      "ai_transition_score": 85,
+      "reasons": [
+        "Relevant stack: php, postgresql",
+        "Seniority aligns with experience"
+      ],
+      "concerns": [
+        "Live official application endpoint not yet verified"
+      ],
+      "evidence": [
+        "php",
+        "postgresql"
+      ],
+      "ai_analyzed": false,
+      "ai_backend": null
+    },
+    "factors": {
+      "location": "eligible",
+      "remote": "eligible"
+    }
+  },
+  "ambiguous_location": {
+    "match": {
+      "key": "greenhouse:example:123",
+      "eligibility": "review",
+      "score": 47,
+      "ai_transition_score": 85,
+      "reasons": [
+        "Relevant stack: php, postgresql",
+        "Seniority aligns with experience"
+      ],
+      "concerns": [
+        "Location eligibility requires verification",
+        "Poland eligibility not established"
+      ],
+      "evidence": [
+        "php",
+        "postgresql"
+      ],
+      "ai_analyzed": false,
+      "ai_backend": null
+    },
+    "factors": {
+      "location": "review",
+      "remote": "eligible"
+    }
+  },
+  "ambiguous_remote": {
+    "match": {
+      "key": "greenhouse:example:123",
+      "eligibility": "review",
+      "score": 47,
+      "ai_transition_score": 85,
+      "reasons": [
+        "Relevant stack: php, postgresql",
+        "Seniority aligns with experience"
+      ],
+      "concerns": [
+        "Remote eligibility requires verification",
+        "Full remote requirement not established"
+      ],
+      "evidence": [
+        "php",
+        "postgresql"
+      ],
+      "ai_analyzed": false,
+      "ai_backend": null
+    },
+    "factors": {
+      "location": "eligible",
+      "remote": "review"
+    }
+  },
+  "remote_metadata_conflict": {
+    "match": {
+      "key": "greenhouse:example:123",
+      "eligibility": "review",
+      "score": 57,
+      "ai_transition_score": 85,
+      "reasons": [
+        "Relevant stack: php, postgresql",
+        "Seniority aligns with experience"
+      ],
+      "concerns": [
+        "Remote eligibility requires verification"
+      ],
+      "evidence": [
+        "php",
+        "postgresql"
+      ],
+      "ai_analyzed": false,
+      "ai_backend": null
+    },
+    "factors": {
+      "location": "eligible",
+      "remote": "review"
+    }
+  }
+}

@@ -79,6 +79,11 @@ assert eligible["eligibility"] == "eligible"
 assert eligible["eligibility_factors"] == {"location": "eligible", "remote": "eligible"}
 assert rejected["eligibility"] == "rejected"
 assert rejected["eligibility_factors"]["location"] == "rejected"
+assert rejected["primary_rejection_reason_code"] == "location_excludes_poland"
+assert "primary_rejection_reason_code" not in eligible
+for assessment in (eligible, rejected):
+    assert assessment["ai_backend"] is None
+    assert assessment["ai_analyzed"] is False
 print("Batch endpoint returned HTTP 200 with eligible and rejected assessments")
 PY
 

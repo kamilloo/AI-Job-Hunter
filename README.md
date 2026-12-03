@@ -83,6 +83,19 @@ The batch accepts JobSync's normalized `JobDetails` shape, as shown above, and A
 
 Each assessment has a `key`, `eligibility` (`eligible`, `review`, or `rejected`), `score`, `reasons`, `concerns`, and `eligibility_factors`. The latter currently contains only `location` and `remote`. Other deterministic checks, including listing verification and skipped companies, still contribute to the final `eligibility` value.
 
+Rejected assessments include `primary_rejection_reason_code`. The deterministic evaluator records the first hard-rejection rule that triggers, using the following precedence. Later checks still run and their concerns remain in the response.
+
+| Priority | Code | Hard-rejection rule |
+| --- | --- | --- |
+| 1 | `role_outside_target` | Title outside the target engineering roles |
+| 2 | `excluded_company` | Company matches the skipped-company rule |
+| 3 | `excluded_specialty_or_frontend_role` | Excluded specialty or frontend-first title |
+| 4 | `explicit_location_restriction_or_hybrid_posting` | Explicit location restriction or hybrid/on-site location |
+| 5 | `location_excludes_poland` | Location classifier rejects the posting |
+| 6 | `mandatory_office_or_nonremote` | Remote classifier rejects the posting |
+
+Each rejected assessment has one primary category, so JobSync can count each rejected job once in its aggregate statistics. Use `concerns` for the full evaluator feedback. Eligible and review assessments omit the field. The addition is compatible with existing clients that ignore unknown response fields, including the T03 JobSync client. When connecting to older deployments, consumers should also allow rejected assessments to omit the field.
+
 | HTTP status | Meaning |
 | --- | --- |
 | `422` | Invalid request, including an empty batch |
